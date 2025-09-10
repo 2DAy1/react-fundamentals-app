@@ -1,6 +1,8 @@
 import React from "react";
 
 import styles from "./styles.module.css";
+import { Logo } from "./components/Logo/Logo";
+import { Button } from "../../common/Button";
 
 // Module 1:
 // * add Logo and Button components
@@ -32,14 +34,12 @@ import styles from "./styles.module.css";
 //   ** Header should have logo and user's name.
 
 export const Header = () => {
-  // write your code here
-
   return (
     <div className={styles.headerContainer}>
-      // use Logo component
+      <Logo />
       <div className={styles.userContainer}>
         <p className={styles.userName}>Harry Potter</p>
-        // reuse Button component for 'Login / Logout' button
+        <Button buttonText="Logout" handleClick={() => {}} />
       </div>
     </div>
   );

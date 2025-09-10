@@ -1,5 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import styles from "./App.module.css";
+import { Header } from "./components/Header";
+import { Courses } from "./components/Courses";
+import { CourseInfo } from "./components/CourseInfo";
+import { mockedAuthorsList, mockedCoursesList } from "./constants";
 
 // Module 1:
 // * use mockedAuthorsList and mockedCoursesList mocked data
@@ -30,12 +34,36 @@ import styles from "./App.module.css";
 // * get authorized user info by 'user/me' GET request if 'localStorage' contains token
 
 function App() {
-  // write your code here
+  const [showCourseId, setShowCourseId] = useState("");
+
+  const handleShowCourse = (courseId) => {
+    setShowCourseId(courseId);
+  };
+
+  const handleBack = () => {
+    setShowCourseId("");
+  };
 
   return (
     <div className={styles.wrapper}>
-      {/* place Header component */}
-      <div className={styles.container}>{/* place other components */}</div>
+      <Header />
+      <div className={styles.container}>
+        {showCourseId ? (
+          <CourseInfo
+            coursesList={mockedCoursesList}
+            authorsList={mockedAuthorsList}
+            showCourseId={showCourseId}
+            onBack={handleBack}
+          />
+        ) : (
+          <Courses
+            coursesList={mockedCoursesList}
+            authorsList={mockedAuthorsList}
+            onAddClick={() => {}}
+            handleShowCourse={handleShowCourse}
+          />
+        )}
+      </div>
     </div>
   );
 }
