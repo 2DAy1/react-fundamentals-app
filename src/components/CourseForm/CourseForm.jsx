@@ -1,111 +1,185 @@
-// // Module 1. You don't need to do anything with this component (we had to comment this component for 1st module tests)
+import React, { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { Input } from "../../common/Input";
+import { Button } from "../../common/Button";
+import { getCourseDuration } from "../../helpers";
+import { CreateAuthor } from "./components/CreateAuthor/CreateAuthor";
+import { AuthorItem } from "./components/AuthorItem/AuthorItem";
+import {
+  createCourseThunk,
+  updateCourseThunk,
+} from "../../store/thunks/coursesThunk";
+import { createAuthorThunk } from "../../store/thunks/authorsThunk";
+import styles from "./styles.module.css";
 
-// // Module 2.
-// // * uncomment this component (ctrl + a => ctrl + /)
-// // * add functionality to create new course with:
-// //   ** title
-// //   ** description
-// //   ** duration (user enters in minutes, you should map in format «hh:mm»)
-// //   ** existing authors (use 'authorsList' prop)
-// //   ** new created author (create field and button, update 'authorsList')
-// //   ** user should be able to remove author from the course
-// //   ** add validation to the fields
-// //   ** add new course to the 'coursesList' and navigate to the '/courses' page => new course should be in the courses list
-// // ** TASK DESCRIPTION ** - https://react-fundamentals-tasks.vercel.app/docs/module-2/home-task/components#add-new-course
+export const CourseForm = () => {
+  const { courseId } = useParams();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const authorsList = useSelector((state) => state.authors);
+  const coursesList = useSelector((state) => state.courses);
 
-// // Module 3.
-// // * remove props - authorsList, createCourse, createAuthor 
-// // * use selector from store/selectors.js to get authorsList from store
-// // * save new course to the store. Use action 'saveCourse' from 'src/store/slices/coursesSlice'
-// // * save new author to the store. Use action 'saveAuthor' from 'src/store/slices/authorsSlice'
-// // ** TASK DESCRIPTION ** - https://react-fundamentals-tasks.vercel.app/docs/module-3/home-task/components#add-new-course
+  const isUpdateMode = !!courseId;
+  const course = isUpdateMode
+    ? coursesList.find((c) => c.id === courseId)
+    : null;
 
-// // Module 4.
-// // * render this component only for ADMIN user
-// // * in this module you should separate functionality for this component:
-// //   ** create mode:
-// //     * form for the course creation should be opened by 'courses/add' route by 'ADD NEW COURSE' button click (as before)
-// //     * make a request to save new course
-// //     * use 'createCourse' service from 'src/services.js' and 'createCourseThunk' thunk from 'src/store/thinks/coursesThunk.js'
-// //     * use 'createAuthor ' service from 'src/services.js' and 'createAuthorThunk' thunk from 'src/store/thinks/authorsThunk.js'
-// //     * save new course to the store after success response
-// // ** TASK DESCRIPTION ** - https://react-fundamentals-tasks.vercel.app/docs/module-4/home-task/components#add-new-course
-// //   ** update mode:
-// //     * form should be opened by route '/courses/update/:courseId' route by 'update' button click
-// //     * appropriate forms field should be prefilled with course's info
-// //     * user should have ability to modify course information in the fields and change authors list
-// //     * make a request to save updated course
-// //     * use 'updateCourseService' from 'src/services.js' and 'updateCourseThunk' thunk from 'src/store/thinks/coursesThunk.js'
-// //     save updated course to the store after success response.
-// // ** TASK DESCRIPTION ** - https://react-fundamentals-tasks.vercel.app/docs/module-4/home-task/components#update-course
+  const [title, setTitle] = useState(course?.title || "");
+  const [description, setDescription] = useState(course?.description || "");
+  const [duration, setDuration] = useState(course?.duration?.toString() || "");
+  const [courseAuthors, setCourseAuthors] = useState(course?.authors || []);
+  const [allAuthors, setAllAuthors] = useState(authorsList);
 
-// // Module 5:
-// // * proposed cases for unit tests:
-// //   ** CourseForm should show authors lists (all and course authors).
-// //   **  CourseForm 'Create author' button click should call dispatch.
-// //   **  CourseForm 'Add author' button click should add an author to the course authors list.
-// //   **  CourseForm 'Delete author' button click should delete an author from the course list.
+  useEffect(() => {
+    if (course) {
+      setTitle(course.title);
+      setDescription(course.description);
+      setDuration(course.duration.toString());
+      setCourseAuthors(course.authors);
+    }
+  }, [course]);
 
-// import React from "react";
+  useEffect(() => {
+    setAllAuthors(authorsList);
+  }, [authorsList]);
 
-// import styles from "./styles.module.css";
+  const handleAddAuthor = (authorId) => {
+    if (!courseAuthors.includes(authorId)) {
+      setCourseAuthors([...courseAuthors, authorId]);
+    }
+  };
 
-// export const CourseForm = ({ authorsList, createCourse, createAuthor }) => {
-//   //write your code here
+  const handleRemoveAuthor = (authorId) => {
+    setCourseAuthors(courseAuthors.filter((id) => id !== authorId));
+  };
 
-//   return (
-//     <div className={styles.container}>
+  const handleCreateAuthor = async (authorData) => {
+    try {
+      const result = await dispatch(createAuthorThunk(authorData));
+      if (result.payload) {
+        handleAddAuthor(result.payload.id);
+      }
+    } catch (error) {
+      console.error("Error creating author:", error);
+    }
+  };
 
-//       <h2>// render title - Course edit or Create page</h2>
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-//       <form>
+    if (!title || !description || !duration || courseAuthors.length === 0) {
+      return;
+    }
 
-//         // reuse Input component for title field with data-testid="titleInput"
+    const courseData = {
+      title,
+      description,
+      duration: parseInt(duration),
+      authors: courseAuthors,
+    };
 
-//         <label>
-//           Description
-//           <textarea
-//             className={styles.description}
-//             data-testid="descriptionTextArea"
-//           />
-//         </label>
+    try {
+      if (isUpdateMode) {
+        await dispatch(updateCourseThunk(courseId, courseData));
+      } else {
+        await dispatch(createCourseThunk(courseData));
+      }
+      navigate("/courses");
+    } catch (error) {
+      console.error("Error saving course:", error);
+    }
+  };
 
-//         <div className={styles.infoWrapper}>
-//           <div>
+  const handleCancel = () => {
+    navigate("/courses");
+  };
 
-//             <div className={styles.duration}>
-//               // reuse Input component with data-testid='durationInput' for duration field
+  return (
+    <div className={styles.container}>
+      <h2>{isUpdateMode ? "Update course" : "Create course"}</h2>
 
-//               <p>// render duration. use getCourseDuration helper</p>
-//             </div>
+      <form onSubmit={handleSubmit}>
+        <Input
+          labelText="Title"
+          placeholderText="Enter title"
+          onChange={(e) => setTitle(e.target.value)}
+          data-testid="titleInput"
+        />
 
-//             <h2>Authors</h2>
-//             // use CreateAuthor component
+        <label>
+          Description
+          <textarea
+            className={styles.description}
+            data-testid="descriptionTextArea"
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </label>
 
-//             <div className={styles.authorsContainer}>
-//               <h3>Authors List</h3>
+        <div className={styles.infoWrapper}>
+          <div>
+            <div className={styles.duration}>
+              <Input
+                labelText="Duration"
+                placeholderText="Enter duration"
+                onChange={(e) => setDuration(e.target.value)}
+                data-testid="durationInput"
+              />
+              <p>
+                {duration
+                  ? getCourseDuration(parseInt(duration))
+                  : "00:00 hour"}
+              </p>
+            </div>
 
-//               // use 'map' to display all available autors. Reuse 'AuthorItem' component for each author
-//             </div>
+            <h2>Authors</h2>
+            <div>
+              <CreateAuthor createAuthor={handleCreateAuthor} />
+            </div>
 
-//           </div>
+            <div className={styles.authorsContainer}>
+              <h3>Authors List</h3>
+              {allAuthors.map((author) => (
+                <AuthorItem
+                  key={author.id}
+                  author={author}
+                  onAdd={() => handleAddAuthor(author.id)}
+                  onRemove={() => handleRemoveAuthor(author.id)}
+                  isInCourse={courseAuthors.includes(author.id)}
+                  data-testid="addAuthor"
+                />
+              ))}
+            </div>
+          </div>
 
-//           <div className={styles.courseAuthorsContainer}>
-//             <h2>Course authors</h2>
-//             // use 'map' to display course autors. Reuse 'AuthorItem' component for each author
-//             <p className={styles.notification}>List is empty</p> // display this
-//             paragraph if there are no authors in the course
-//           </div>
+          <div className={styles.courseAuthorsContainer}>
+            <h2>Course authors</h2>
+            {courseAuthors.length > 0 ? (
+              courseAuthors.map((authorId) => {
+                const author = allAuthors.find((a) => a.id === authorId);
+                return author ? (
+                  <AuthorItem
+                    key={authorId}
+                    author={author}
+                    onRemove={() => handleRemoveAuthor(authorId)}
+                    isInCourse={true}
+                    data-testid="authorItem"
+                  />
+                ) : null;
+              })
+            ) : (
+              <p>List is empty</p>
+            )}
+          </div>
 
-//         </div>
-
-//       </form>
-
-//       <div className={styles.buttonsContainer}>
-//         // reuse Button component for 'CREATE/UPDATE COURSE' button with
-//         // reuse Button component for 'CANCEL' button with
-//       </div>
-
-//     </div>
-//   );
-// };
+          <div>
+            <button type="submit" data-testid="createCourseButton">
+              {isUpdateMode ? "Update course" : "Create course"}
+            </button>
+            <Button buttonText="Cancel" handleClick={handleCancel} />
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+};

@@ -1,8 +1,11 @@
 import React from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 
 import styles from "./styles.module.css";
 import { Logo } from "./components/Logo/Logo";
 import { Button } from "../../common/Button";
+import { logoutThunk } from "../../store/thunks/userThunk";
 
 // Module 1:
 // * add Logo and Button components
@@ -34,12 +37,34 @@ import { Button } from "../../common/Button";
 //   ** Header should have logo and user's name.
 
 export const Header = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { isAuth, name } = useSelector((state) => state.user);
+
+  const isLoginOrRegistrationPage =
+    location.pathname === "/login" || location.pathname === "/registration";
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    dispatch(logoutThunk());
+    navigate("/login");
+  };
+
+  if (isLoginOrRegistrationPage) {
+    return (
+      <div className={styles.headerContainer}>
+        <Logo />
+      </div>
+    );
+  }
+
   return (
     <div className={styles.headerContainer}>
       <Logo />
       <div className={styles.userContainer}>
-        <p className={styles.userName}>Harry Potter</p>
-        <Button buttonText="Logout" handleClick={() => {}} />
+        {isAuth && <p className={styles.userName}>{name}</p>}
+        {isAuth && <Button buttonText="Logout" handleClick={handleLogout} />}
       </div>
     </div>
   );

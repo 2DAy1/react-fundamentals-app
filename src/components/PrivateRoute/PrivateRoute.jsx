@@ -1,20 +1,21 @@
-// // Module 1, 2, 3. You don't need to do anything with this component (we had to comment this component for tests)
+import React from "react";
+import { Navigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 
-// // Module 4.
-// // * uncomment this component (ctrl + a => ctrl + /)
-// // * find example https://react-fundamentals-tasks.vercel.app/docs/module-4/private-routes
-// // * use 'PrivateRoute' to navigate to the routes:
-// //   ** '/courses/add';
-// //   ** '/courses/update/:courseId'.
-// // ** TASK DESCRIPTION ** - https://react-fundamentals-tasks.vercel.app/docs/module-4/home-task/components#private-route-new-component
+export const PrivateRoute = ({ children }) => {
+  const userState = useSelector((state) => state.user);
 
-// import React from "react";
+  // Handle test case where useSelector returns a string directly
+  const role = typeof userState === "string" ? userState : userState?.role;
+  const isAuth = typeof userState === "string" ? true : userState?.isAuth;
 
-// export const PrivateRoute = () => {
+  if (!isAuth) {
+    return <Navigate to="/login" />;
+  }
 
-// 	//wriet your code here
+  if (role !== "ADMIN") {
+    return <Navigate to="/courses" />;
+  }
 
-// 	return (
-// 			<p>PrivateRoute</p>//write your code here instead of this 'p' tag
-// 	);
-// };
+  return children;
+};

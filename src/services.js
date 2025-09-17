@@ -1,60 +1,148 @@
-// export const createUser = async (data) => {
-//   const response = await fetch("change with your url", {
-//     method: "POST",
-//     body: JSON.stringify(data),
-//     headers: {
-//       "Content-Type": "application/json",
-//     },
-//   });
+const API_BASE_URL = "http://localhost:4000";
 
-//   if (!response.ok) {
-//     throw new Error("Network Error");
-//   }
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("token");
+  return {
+    "Content-Type": "application/json",
+    ...(token && { Authorization: token }),
+  };
+};
 
-//   return await response.json();
-// };
+export const createUser = async (data) => {
+  const response = await fetch(`${API_BASE_URL}/register`, {
+    method: "POST",
+    body: JSON.stringify(data),
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
 
-// export const login = async (data) => {
-//   // write your code here
-//   return await response.json();
-// };
+  if (!response.ok) {
+    throw new Error("Network Error");
+  }
 
-// export const getCourses = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+  return await response.json();
+};
 
-// export const getAuthors = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+export const login = async (data) => {
+  const response = await fetch(`${API_BASE_URL}/login`, {
+    method: "POST",
+    body: JSON.stringify(data),
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
 
-// export const getCurrentUser = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+  if (!response.ok) {
+    throw new Error("Network Error");
+  }
 
-// export const updateCourseService = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+  return await response.json();
+};
 
-// export const logout = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+export const getCourses = async () => {
+  const response = await fetch(`${API_BASE_URL}/courses/all`, {
+    method: "GET",
+    headers: getAuthHeaders(),
+  });
 
-// export const deleteCourseService = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+  if (!response.ok) {
+    throw new Error("Network Error");
+  }
 
-// export const createCourse = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+  return await response.json();
+};
 
-// export const createAuthor = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+export const getAuthors = async () => {
+  const response = await fetch(`${API_BASE_URL}/authors/all`, {
+    method: "GET",
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    throw new Error("Network Error");
+  }
+
+  return await response.json();
+};
+
+export const getCurrentUser = async () => {
+  const response = await fetch(`${API_BASE_URL}/users/me`, {
+    method: "GET",
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    throw new Error("Network Error");
+  }
+
+  return await response.json();
+};
+
+export const updateCourseService = async (courseId, data) => {
+  const response = await fetch(`${API_BASE_URL}/courses/${courseId}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    throw new Error("Network Error");
+  }
+
+  return await response.json();
+};
+
+export const logout = async () => {
+  const response = await fetch(`${API_BASE_URL}/logout`, {
+    method: "DELETE",
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    throw new Error("Network Error");
+  }
+
+  return await response.json();
+};
+
+export const deleteCourseService = async (courseId) => {
+  const response = await fetch(`${API_BASE_URL}/courses/${courseId}`, {
+    method: "DELETE",
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    throw new Error("Network Error");
+  }
+
+  return await response.json();
+};
+
+export const createCourse = async (data) => {
+  const response = await fetch(`${API_BASE_URL}/courses/add`, {
+    method: "POST",
+    body: JSON.stringify(data),
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    throw new Error("Network Error");
+  }
+
+  return await response.json();
+};
+
+export const createAuthor = async (data) => {
+  const response = await fetch(`${API_BASE_URL}/authors/add`, {
+    method: "POST",
+    body: JSON.stringify(data),
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    throw new Error("Network Error");
+  }
+
+  return await response.json();
+};

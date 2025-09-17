@@ -36,20 +36,25 @@
 //   ** CourseCard should display created date in the correct format.
 
 import React from "react";
-
+import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { getCourseDuration, formatCreationDate } from "../../../../helpers";
-
-import deleteIcon from "../../../../assets/deleteButtonIcon.svg";
-import editIcon from "../../../../assets/editButtonIcon.svg";
-
+import { deleteCourseThunk } from "../../../../store/thunks/coursesThunk";
 import styles from "./styles.module.css";
 
-export const CourseCard = ({ course, handleShowCourse, authorsList }) => {
+export const CourseCard = ({ course, authorsList }) => {
+  const dispatch = useDispatch();
+  const { role } = useSelector((state) => state.user);
+
   const authorNames = course.authors
     .map((authorId) => authorsList.find((a) => a.id === authorId))
     .filter(Boolean)
     .map((a) => a.name)
     .join(", ");
+
+  const handleDelete = () => {
+    dispatch(deleteCourseThunk(course.id));
+  };
 
   return (
     <div className={styles.cardContainer} data-testid="courseCard">
@@ -71,7 +76,17 @@ export const CourseCard = ({ course, handleShowCourse, authorsList }) => {
           <span>{formatCreationDate(course.creationDate)}</span>
         </p>
         <div className={styles.buttonsContainer}>
-          <button onClick={() => handleShowCourse(course.id)}>Show course</button>
+          <Link to={`/courses/${course.id}`}>
+            <button>Show course</button>
+          </Link>
+          {role === "ADMIN" && (
+            <>
+              <Link to={`/courses/update/${course.id}`}>
+                <button>Update</button>
+              </Link>
+              <button onClick={handleDelete}>Delete</button>
+            </>
+          )}
         </div>
       </div>
     </div>

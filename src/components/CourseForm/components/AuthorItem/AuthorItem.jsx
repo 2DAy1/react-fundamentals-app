@@ -1,11 +1,14 @@
-// import React from "react";
+import React from "react";
+import { Button } from "../../../../common/Button";
+import styles from "./styles.module.css";
 
-// import styles from "./styles.module.css";
-
-// export const AuthorItem = () => (
-// 	<div className={styles.authorItem} data-testid='authorItem'>
-// 		<span>Boris Smith</span>
-
-// 		// reuse Button component for 'Add author' button with data-testid="addAuthor" attribute
-// 	</div>
-// );
+export const AuthorItem = ({ author, onAdd, onRemove, isInCourse }) => (
+  <div className={styles.authorItem} data-testid="authorItem">
+    <span>{author.name}</span>
+    {isInCourse ? (
+      <Button buttonText="Delete author" handleClick={onRemove} />
+    ) : (
+      <Button buttonText="Add author" handleClick={onAdd} />
+    )}
+  </div>
+);

@@ -23,23 +23,23 @@
 // * use selectors from store/selectors.js to get coursesList, authorsList from store
 
 import React from "react";
-
+import { useParams, Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { formatCreationDate, getCourseDuration } from "../../helpers";
-
 import styles from "./styles.module.css";
 import { Button } from "../../common/Button";
 
-// props description
-// * 'coursesList' - list of all courses. You need it to get chosen course from the list
-// * 'authorsList' - list of all authors. You need it to get authors' names for chosen course
-// * 'showCourseId' - id of chosen course. Use it to find needed course on the 'coursesList'.
-export const CourseInfo = ({
-  coursesList,
-  authorsList,
-  onBack,
-  showCourseId,
-}) => {
-  const course = coursesList.find((c) => c.id === showCourseId);
+export const CourseInfo = () => {
+  const { courseId } = useParams();
+  const coursesList = useSelector((state) => state.courses);
+  const authorsList = useSelector((state) => state.authors);
+
+  const course = coursesList.find((c) => c.id === courseId);
+
+  if (!course) {
+    return <div>Course not found</div>;
+  }
+
   const authorNames = course.authors
     .map((id) => authorsList.find((a) => a.id === id))
     .filter(Boolean)
@@ -73,7 +73,9 @@ export const CourseInfo = ({
           </div>
         </div>
       </div>
-      <Button buttonText="Back" handleClick={onBack} />
+      <Link to="/courses">
+        <Button buttonText="Back" />
+      </Link>
     </div>
   );
 };

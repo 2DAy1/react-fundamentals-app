@@ -1,9 +1,16 @@
-import React, { useState } from "react";
-import styles from "./App.module.css";
+import React, { useEffect } from "react";
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { Header } from "./components/Header";
 import { Courses } from "./components/Courses";
 import { CourseInfo } from "./components/CourseInfo";
-import { mockedAuthorsList, mockedCoursesList } from "./constants";
+import { Login } from "./components/Login";
+import { Registration } from "./components/Registration";
+import { CourseForm } from "./components/CourseForm";
+import { PrivateRoute } from "./components/PrivateRoute/PrivateRoute";
+import { getCoursesThunk } from "./store/thunks/coursesThunk";
+import { getAuthorsThunk } from "./store/thunks/authorsThunk";
+import { getUserThunk } from "./store/thunks/userThunk";
 
 // Module 1:
 // * use mockedAuthorsList and mockedCoursesList mocked data
@@ -14,7 +21,7 @@ import { mockedAuthorsList, mockedCoursesList } from "./constants";
 // Module 2:
 // * use mockedAuthorsList and mockedCoursesList mocked data
 // * remove useState for selected courseId
-// * use hook useState for storing list of courses and authors 
+// * use hook useState for storing list of courses and authors
 // * import Routes and Route from 'react-router-dom'
 // * Add Routes to the container div (do not include Header to the Routes since header will not be changed with pages)
 // ** TASK DESCRIPTION ** - https://react-fundamentals-tasks.vercel.app/docs/module-2/home-task/components#add-the-router-to-the-app-component
@@ -33,39 +40,52 @@ import { mockedAuthorsList, mockedCoursesList } from "./constants";
 // * wrap 'CourseForm' in the 'PrivateRoute' component
 // * get authorized user info by 'user/me' GET request if 'localStorage' contains token
 
-function App() {
-  const [showCourseId, setShowCourseId] = useState("");
+const App = () => {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { isAuth, token } = useSelector((state) => state.user);
 
-  const handleShowCourse = (courseId) => {
-    setShowCourseId(courseId);
-  };
-
-  const handleBack = () => {
-    setShowCourseId("");
-  };
+  useEffect(() => {
+    if (token) {
+      dispatch(getUserThunk());
+      dispatch(getCoursesThunk());
+      dispatch(getAuthorsThunk());
+      navigate("/courses");
+    }
+  }, [token, dispatch, navigate]);
 
   return (
-    <div className={styles.wrapper}>
+    <>
       <Header />
-      <div className={styles.container}>
-        {showCourseId ? (
-          <CourseInfo
-            coursesList={mockedCoursesList}
-            authorsList={mockedAuthorsList}
-            showCourseId={showCourseId}
-            onBack={handleBack}
-          />
-        ) : (
-          <Courses
-            coursesList={mockedCoursesList}
-            authorsList={mockedAuthorsList}
-            onAddClick={() => {}}
-            handleShowCourse={handleShowCourse}
-          />
-        )}
-      </div>
-    </div>
+      <Routes>
+        <Route
+          path="/"
+          element={<Navigate to={isAuth ? "/courses" : "/login"} />}
+        />
+        <Route path="/login" element={<Login />} />
+        <Route path="/registration" element={<Registration />} />
+        <Route path="/courses" element={<Courses />} />
+        <Route
+          path="/courses/add"
+          element={
+            <PrivateRoute>
+              <CourseForm />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/courses/update/:courseId"
+          element={
+            <PrivateRoute>
+              <CourseForm />
+            </PrivateRoute>
+          }
+        />
+        <Route path="/courses/:courseId" element={<CourseInfo />} />
+        <Route path="*" element={<Navigate to="/login" />} />
+      </Routes>
+    </>
   );
-}
+};
 
 export default App;
